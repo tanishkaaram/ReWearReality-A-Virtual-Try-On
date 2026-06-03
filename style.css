@@ -1,0 +1,194 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    color: #333;
+}
+
+.container {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    max-width: 1200px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    color: #4CAF50;
+    margin-bottom: 5px;
+}
+
+p {
+    color: #666;
+    margin-top: 0;
+}
+
+.try-on-interface {
+    display: flex; /* Makes this a flex container */
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 30px;
+    gap: 40px;
+    flex-wrap: wrap; /* Allows items to wrap to a new line on smaller screens */
+}
+.display-area {
+    width: 900px;       /* Increased from 800px */
+    height: 650px;      /* Increased from 600px */
+    background-color: #f7f7f7;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.display-area img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 100%;      /* Fill most of display area */
+    max-height: 100%;
+    object-fit: contain;   /* Maintain aspect ratio */
+    transition: transform 0.2s ease-out;
+}
+
+
+
+#user-photo {
+    z-index: 1;
+}
+
+#fashion-item {
+    z-index: 2;
+    cursor: grab;
+}
+
+.controls {
+    width: 35%; /* Occupies 35% of the available space, creating the side panel */
+    padding: 20px;
+    background-color: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.control-section {
+    margin-bottom: 20px;
+}
+
+h2, h3 {
+    margin-top: 0;
+    color: #555;
+}
+
+.subtitle {
+    font-size: 0.9em;
+    color: #999;
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.upload-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.upload-btn:hover {
+    background-color: #45a049;
+}
+
+.try-on-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.try-on-btn:hover {
+    background-color: #1e87d0;
+}
+
+.sliders-container {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.slider-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.slider-group label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+input[type="range"] {
+    width: 100%;
+    
+    height: 8px;
+    background: #ddd;
+    border-radius: 4px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: #4CAF50;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 768px) {}
+   .try-on-interface {
+    display: flex;
+    justify-content: flex-start; /* Keep items left-to-right */
+    align-items: flex-start; /* Align top edges */
+    width: 100%;
+    gap: 40px;
+    flex-wrap: nowrap; /* Prevent wrapping to new line */
+}
+
+.display-area {
+    width: 65%; /* Image area bigger */
+    height: 600px;
+}
+
+.controls {
+    width: 30%; /* Side panel on the right */
+    padding: 20px;
+}
