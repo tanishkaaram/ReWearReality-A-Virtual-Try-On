@@ -46,8 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
             loaderText.innerHTML = 'Downloading AI Model & Processing...<br><small>(Might take a minute on first run)</small>';
             
             try {
-                // Configure progress tracking for better UX
+                // Configure progress tracking and explicit publicPath to fix download errors
                 const config = {
+                    publicPath: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/dist/',
                     progress: (key, current, total) => {
                         const percent = Math.round((current / total) * 100) || 0;
                         loaderText.innerHTML = `Processing AI Model: ${percent}%<br><small>Removing background...</small>`;
