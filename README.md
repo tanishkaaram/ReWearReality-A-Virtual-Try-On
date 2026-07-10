@@ -1,7 +1,6 @@
 # ReWearReality - Virtual Try-On
 
 ![ReWearReality Demo](./demo.png)
-*(Note: Save your main showcase image as `demo.png` in this folder to display it above!)*
 
 > *A seamless, AI-powered virtual try-on experience for modern e-commerce.*
 
@@ -13,13 +12,11 @@
 
 ### ✂️ Manual Image Cropping & Splitting
 ![Crop Feature Demo](./crop-demo.png)
-*(Note: Save a screenshot of your crop window as `crop-demo.png` in this folder)*
 
 Upload an accessory photo containing multiple items (like a pair of earrings) and use the built-in interactive **Cropper** tool to easily slice, split, and isolate exactly the piece you want to try on.
 
 ### ☁️ Secure Cloud Server Background Removal
 ![Cloud API Architecture](./cloud-demo.png)
-*(Note: Save a screenshot of the Vercel/API setup or removal in action as `cloud-demo.png`)*
 
 Heavy AI models are not forced onto the user's browser. Instead, we offload the background removal to a robust **Cloud Server** using Vercel Serverless Functions (`/api/remove-bg.js`). This ensures:
 - Lightning-fast load times.
