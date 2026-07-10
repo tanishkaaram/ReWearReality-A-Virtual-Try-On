@@ -36,49 +36,85 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Inbuilt Canvas-Based Background Remover (for solid color backgrounds like white)
+    function removeBackgroundCanvas(imgElement) {
+        return new Promise((resolve) => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            
+            canvas.width = imgElement.naturalWidth || imgElement.width;
+            canvas.height = imgElement.naturalHeight || imgElement.height;
+            
+            ctx.drawImage(imgElement, 0, 0);
+            
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // Assume the top-left pixel is the background color
+            const bgR = data[0];
+            const bgG = data[1];
+            const bgB = data[2];
+            
+            const tolerance = 30; // Tolerance for color variation
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                
+                // If pixel color is close to background color, make it transparent
+                if (Math.abs(r - bgR) < tolerance && 
+                    Math.abs(g - bgG) < tolerance && 
+                    Math.abs(b - bgB) < tolerance) {
+                    data[i + 3] = 0; // Set Alpha to 0
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+        });
+    }
+
     // Handle fashion item upload and background removal
-    uploadItemInput.addEventListener('change', async (event) => {
+    uploadItemInput.addEventListener('change', (event) => {
         const file = event.target.files[0];
         if (file) {
-            // Show loader
             loader.classList.remove('hidden');
             fashionItemImg.classList.add('hidden');
-            loaderText.innerHTML = 'Downloading AI Model & Processing...<br><small>(Might take a minute on first run)</small>';
+            loaderText.innerHTML = 'Removing Background...';
             
-            try {
-                // Configure progress tracking and explicit publicPath to fix download errors
-                const config = {
-                    publicPath: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/dist/',
-                    progress: (key, current, total) => {
-                        const percent = Math.round((current / total) * 100) || 0;
-                        loaderText.innerHTML = `Processing AI Model: ${percent}%<br><small>Removing background...</small>`;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const tempImg = new Image();
+                tempImg.onload = async () => {
+                    try {
+                        // Use our inbuilt canvas remover
+                        const processedDataUrl = await removeBackgroundCanvas(tempImg);
+                        
+                        fashionItemImg.src = processedDataUrl;
+                        fashionItemImg.onload = () => {
+                            loader.classList.add('hidden');
+                            fashionItemImg.classList.remove('hidden');
+                            isItemUploaded = true;
+                            // Reset position
+                            currentX = 0;
+                            currentY = 0;
+                            currentScale = 1;
+                            currentRotation = 0;
+                            scaleSlider.value = 1;
+                            rotateSlider.value = 0;
+                            updateTransform();
+                            checkTryOnReadiness();
+                        };
+                    } catch (error) {
+                        console.error("Error processing image:", error);
+                        alert("Failed to process image.");
+                        loader.classList.add('hidden');
                     }
                 };
-
-                // Using imglyRemoveBackground from the global scope (loaded via CDN)
-                const imageBlob = await imglyRemoveBackground(file, config);
-                const url = URL.createObjectURL(imageBlob);
-                
-                fashionItemImg.src = url;
-                fashionItemImg.onload = () => {
-                    loader.classList.add('hidden');
-                    fashionItemImg.classList.remove('hidden');
-                    isItemUploaded = true;
-                    // Reset position when new item uploaded
-                    currentX = 0;
-                    currentY = 0;
-                    currentScale = 1;
-                    currentRotation = 0;
-                    scaleSlider.value = 1;
-                    rotateSlider.value = 0;
-                    updateTransform();
-                    checkTryOnReadiness();
-                };
-            } catch (error) {
-                console.error("Error removing background:", error);
-                alert("The AI model failed to download or process. This can happen on slow networks or if your browser blocks it. Try again with a smaller image.");
-                loader.classList.add('hidden');
-            }
+                tempImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
     });
 
