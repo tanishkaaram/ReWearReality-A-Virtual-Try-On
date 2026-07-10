@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const scaleSlider = document.getElementById('scale');
     const rotateSlider = document.getElementById('rotate');
+    const moveXSlider = document.getElementById('move-x');
+    const moveYSlider = document.getElementById('move-y');
 
     let isPhotoUploaded = false;
     let isItemUploaded = false;
@@ -36,37 +38,70 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Inbuilt Canvas-Based Background Remover (for solid color backgrounds like white)
+    // Advanced Canvas-Based Background Remover (Flood Fill)
+    // This prevents erasing colors inside the dress by only removing the outside contiguous background.
     function removeBackgroundCanvas(imgElement) {
         return new Promise((resolve) => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             
-            canvas.width = imgElement.naturalWidth || imgElement.width;
-            canvas.height = imgElement.naturalHeight || imgElement.height;
+            const width = imgElement.naturalWidth || imgElement.width;
+            const height = imgElement.naturalHeight || imgElement.height;
+            canvas.width = width;
+            canvas.height = height;
             
             ctx.drawImage(imgElement, 0, 0);
             
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, width, height);
             const data = imageData.data;
             
             // Assume the top-left pixel is the background color
             const bgR = data[0];
             const bgG = data[1];
             const bgB = data[2];
+            const tolerance = 45; // Generous tolerance for jpeg artifacts/shadows
             
-            const tolerance = 30; // Tolerance for color variation
+            function matchStartColor(pixelPos) {
+                const r = data[pixelPos];
+                const g = data[pixelPos + 1];
+                const b = data[pixelPos + 2];
+                return Math.abs(r - bgR) < tolerance && 
+                       Math.abs(g - bgG) < tolerance && 
+                       Math.abs(b - bgB) < tolerance;
+            }
 
-            for (let i = 0; i < data.length; i += 4) {
-                const r = data[i];
-                const g = data[i + 1];
-                const b = data[i + 2];
+            // Iterative Flood Fill to avoid Call Stack Overflow
+            const visited = new Uint8Array(width * height);
+            const stack = new Uint32Array(width * height * 2);
+            let stackPtr = 0;
+
+            function push(x, y) {
+                stack[stackPtr++] = x;
+                stack[stackPtr++] = y;
+            }
+
+            // Start filling from all 4 corners
+            push(0, 0);
+            push(width - 1, 0);
+            push(0, height - 1);
+            push(width - 1, height - 1);
+            
+            while (stackPtr > 0) {
+                const y = stack[--stackPtr];
+                const x = stack[--stackPtr];
                 
-                // If pixel color is close to background color, make it transparent
-                if (Math.abs(r - bgR) < tolerance && 
-                    Math.abs(g - bgG) < tolerance && 
-                    Math.abs(b - bgB) < tolerance) {
-                    data[i + 3] = 0; // Set Alpha to 0
+                const index = y * width + x;
+                if (visited[index]) continue;
+                visited[index] = 1;
+                
+                const pixelPos = index * 4;
+                if (matchStartColor(pixelPos)) {
+                    data[pixelPos + 3] = 0; // Make transparent
+                    
+                    if (x > 0) push(x - 1, y);
+                    if (x < width - 1) push(x + 1, y);
+                    if (y > 0) push(x, y - 1);
+                    if (y < height - 1) push(x, y + 1);
                 }
             }
             
@@ -81,14 +116,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (file) {
             loader.classList.remove('hidden');
             fashionItemImg.classList.add('hidden');
-            loaderText.innerHTML = 'Removing Background...';
+            loaderText.innerHTML = 'Removing Background intelligently...';
             
             const reader = new FileReader();
             reader.onload = (e) => {
                 const tempImg = new Image();
                 tempImg.onload = async () => {
                     try {
-                        // Use our inbuilt canvas remover
                         const processedDataUrl = await removeBackgroundCanvas(tempImg);
                         
                         fashionItemImg.src = processedDataUrl;
@@ -103,6 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             currentRotation = 0;
                             scaleSlider.value = 1;
                             rotateSlider.value = 0;
+                            moveXSlider.value = 0;
+                            moveYSlider.value = 0;
                             updateTransform();
                             checkTryOnReadiness();
                         };
@@ -157,18 +193,30 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTransform();
     });
 
-    // Dragging Logic
+    moveXSlider.addEventListener('input', (event) => {
+        currentX = Number(event.target.value);
+        updateTransform();
+    });
+
+    moveYSlider.addEventListener('input', (event) => {
+        currentY = Number(event.target.value);
+        updateTransform();
+    });
+
+    // Dragging Logic Updates Sliders Too
     fashionItemImg.addEventListener('mousedown', (e) => {
         isDragging = true;
         startX = e.clientX - currentX;
         startY = e.clientY - currentY;
-        e.preventDefault(); // Prevent default dragging of image
+        e.preventDefault(); 
     });
 
     document.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
         currentX = e.clientX - startX;
         currentY = e.clientY - startY;
+        moveXSlider.value = currentX;
+        moveYSlider.value = currentY;
         updateTransform();
     });
 
