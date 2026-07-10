@@ -1,4 +1,4 @@
-# RewearReality - Virtual Try-On
+# ReWearReality - Virtual Try-On
 
 ![RewearReality Demo](./demo.png)
 > *A seamless, AI-powered virtual try-on experience for modern e-commerce.*
