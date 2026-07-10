@@ -14,6 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const rotateSlider = document.getElementById('rotate');
     const moveXSlider = document.getElementById('move-x');
     const moveYSlider = document.getElementById('move-y');
+    
+    const cropControls = document.getElementById('crop-controls');
+    const cropBtn = document.getElementById('crop-btn');
+    const confirmCropBtn = document.getElementById('confirm-crop-btn');
+    let cropper = null;
 
     let isPhotoUploaded = false;
     let isItemUploaded = false;
@@ -83,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     fashionItemImg.onload = () => {
                         loader.classList.add('hidden');
                         fashionItemImg.classList.remove('hidden');
+                        cropControls.classList.remove('hidden');
                         isItemUploaded = true;
                         // Reset position
                         currentX = 0;
@@ -148,6 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
         fashionItemImg.src = '';
         fashionItemImg.classList.add('hidden');
         
+        cropControls.classList.add('hidden');
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+        cropBtn.classList.remove('hidden');
+        confirmCropBtn.classList.add('hidden');
+        
         updateTransform();
         checkTryOnReadiness();
     });
@@ -157,6 +171,37 @@ document.addEventListener('DOMContentLoaded', () => {
     bringForwardBtn.addEventListener('click', () => {
         zIndexItem++;
         fashionItemImg.style.zIndex = zIndexItem;
+    });
+
+    // Cropper Logic
+    cropBtn.addEventListener('click', () => {
+        if (!isItemUploaded) return;
+        
+        // Reset transforms temporarily so cropper works on flat image
+        fashionItemImg.style.transform = 'none';
+        
+        cropper = new Cropper(fashionItemImg, {
+            viewMode: 1,
+            background: false,
+            autoCropArea: 0.8,
+        });
+        
+        cropBtn.classList.add('hidden');
+        confirmCropBtn.classList.remove('hidden');
+    });
+
+    confirmCropBtn.addEventListener('click', () => {
+        if (cropper) {
+            const canvas = cropper.getCroppedCanvas();
+            fashionItemImg.src = canvas.toDataURL();
+            cropper.destroy();
+            cropper = null;
+            
+            updateTransform(); // Re-apply transforms
+            
+            cropBtn.classList.remove('hidden');
+            confirmCropBtn.classList.add('hidden');
+        }
     });
 
     // Update transform function

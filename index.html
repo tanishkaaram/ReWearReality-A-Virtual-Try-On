@@ -8,6 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <!-- html2canvas for downloading the image -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Cropper.js for image splitting/cropping -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 </head>
 <body>
 
@@ -24,7 +27,10 @@
                     <p id="loader-text">Initializing AI Model...<br><small>(This may take a minute on the first run)</small></p>
                 </div>
                 <img id="user-photo" src="" alt="Your photo" class="hidden">
-                <img id="fashion-item" src="" alt="Fashion item" class="hidden">
+                <!-- Wrapper for cropper compatibility -->
+                <div>
+                    <img id="fashion-item" src="" alt="Fashion item" class="hidden">
+                </div>
             </div>
 
             <div class="controls">
@@ -41,6 +47,11 @@
                     <p class="subtitle">Auto background removal included!</p>
                     <input type="file" id="upload-item" accept="image/*">
                     <label for="upload-item" class="upload-btn">Upload Item</label>
+                    
+                    <div class="crop-controls hidden" id="crop-controls" style="margin-top: 15px;">
+                        <button id="crop-btn" class="secondary-btn">✂️ Crop / Split Item</button>
+                        <button id="confirm-crop-btn" class="secondary-btn hidden" style="background:#ff66b2; color:#fff; border-color:#000;">✅ Confirm Crop</button>
+                    </div>
                 </div>
 
                 <button id="try-on-btn" class="try-on-btn">Awaiting Uploads</button>
