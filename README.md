@@ -1,4 +1,4 @@
-# ReWearReality - Virtual Try-On
+# ReWearReality - A Virtual Try-On
 
 ![ReWearReality Demo](./demo.png)
 
