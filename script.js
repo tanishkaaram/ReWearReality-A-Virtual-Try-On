@@ -4,9 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const userPhotoImg = document.getElementById('user-photo');
     const fashionItemImg = document.getElementById('fashion-item');
     const tryOnBtn = document.getElementById('try-on-btn');
+    const loader = document.getElementById('loader');
 
-    const moveXSlider = document.getElementById('move-x');
-    const moveYSlider = document.getElementById('move-y');
     const scaleSlider = document.getElementById('scale');
     const rotateSlider = document.getElementById('rotate');
 
@@ -16,6 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentY = 0;
     let currentScale = 1;
     let currentRotation = 0;
+
+    let isDragging = false;
+    let startX = 0, startY = 0;
 
     // Handle photo upload
     uploadPhotoInput.addEventListener('change', (event) => {
@@ -32,42 +34,53 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Handle fashion item upload
-    uploadItemInput.addEventListener('change', (event) => {
+    // Handle fashion item upload and background removal
+    uploadItemInput.addEventListener('change', async (event) => {
         const file = event.target.files[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                fashionItemImg.src = e.target.result;
-                fashionItemImg.classList.remove('hidden');
-                isItemUploaded = true;
-                checkTryOnReadiness();
-            };
-            reader.readAsDataURL(file);
+            // Show loader
+            loader.classList.remove('hidden');
+            fashionItemImg.classList.add('hidden');
+            
+            try {
+                // Using imglyRemoveBackground from the global scope (loaded via CDN)
+                const imageBlob = await imglyRemoveBackground(file);
+                const url = URL.createObjectURL(imageBlob);
+                
+                fashionItemImg.src = url;
+                fashionItemImg.onload = () => {
+                    loader.classList.add('hidden');
+                    fashionItemImg.classList.remove('hidden');
+                    isItemUploaded = true;
+                    // Reset position when new item uploaded
+                    currentX = 0;
+                    currentY = 0;
+                    currentScale = 1;
+                    currentRotation = 0;
+                    scaleSlider.value = 1;
+                    rotateSlider.value = 0;
+                    updateTransform();
+                    checkTryOnReadiness();
+                };
+            } catch (error) {
+                console.error("Error removing background:", error);
+                alert("Failed to remove background. Please try another image.");
+                loader.classList.add('hidden');
+            }
         }
     });
 
-    // Check if both images are uploaded to enable the try-on button
     function checkTryOnReadiness() {
         if (isPhotoUploaded && isItemUploaded) {
-            tryOnBtn.style.backgroundColor = '#2196F3';
-            tryOnBtn.style.cursor = 'pointer';
+            tryOnBtn.classList.add('active');
+            tryOnBtn.innerText = 'Ready!';
         } else {
-            tryOnBtn.style.backgroundColor = '#ccc';
-            tryOnBtn.style.cursor = 'not-allowed';
+            tryOnBtn.classList.remove('active');
+            tryOnBtn.innerText = 'Upload both images first';
         }
     }
 
-    // "Try On" button functionality
-    tryOnBtn.addEventListener('click', () => {
-        if (isPhotoUploaded && isItemUploaded) {
-            updateTransform();
-        } else {
-            alert('Please upload both your photo and a fashion item first.');
-        }
-    });
-
-    // Update the fashion item's transform based on slider values
+    // Update transform function
     function updateTransform() {
         fashionItemImg.style.transform = `
             translate(-50%, -50%) 
@@ -78,17 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // Listen for changes on the sliders
-    moveXSlider.addEventListener('input', (event) => {
-        currentX = event.target.value;
-        updateTransform();
-    });
-
-    moveYSlider.addEventListener('input', (event) => {
-        currentY = event.target.value;
-        updateTransform();
-    });
-
+    // Sliders
     scaleSlider.addEventListener('input', (event) => {
         currentScale = event.target.value;
         updateTransform();
@@ -99,6 +102,45 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTransform();
     });
 
-    // Initial check
+    // Dragging Logic
+    fashionItemImg.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX - currentX;
+        startY = e.clientY - currentY;
+        e.preventDefault(); // Prevent default dragging of image
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+        updateTransform();
+    });
+
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+    
+    // Touch support for mobile dragging
+    fashionItemImg.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        const touch = e.touches[0];
+        startX = touch.clientX - currentX;
+        startY = touch.clientY - currentY;
+        e.preventDefault();
+    }, {passive: false});
+    
+    document.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const touch = e.touches[0];
+        currentX = touch.clientX - startX;
+        currentY = touch.clientY - startY;
+        updateTransform();
+    }, {passive: false});
+    
+    document.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+
     checkTryOnReadiness();
 });

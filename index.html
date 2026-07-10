@@ -5,15 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kolors Virtual Try-On</title>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- imgly Background Removal -->
+    <script src="https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/dist/imgly-background-removal.iife.min.js"></script>
 </head>
 <body>
 
     <div class="container">
-        <h1>Kolors Virtual Try-On</h1>
-        <p>Upload your photo and an item to get started.</p>
+        <header>
+            <h1>Kolors Virtual Try-On</h1>
+            <p>Experience seamless try-ons with AI background removal.</p>
+        </header>
 
         <div class="try-on-interface">
             <div class="display-area" id="display-area">
+                <div id="loader" class="loader hidden">
+                    <div class="spinner"></div>
+                    <p>Removing background... Please wait.</p>
+                </div>
                 <img id="user-photo" src="" alt="Your photo" class="hidden">
                 <img id="fashion-item" src="" alt="Fashion item" class="hidden">
             </div>
@@ -24,37 +33,29 @@
                 <div class="control-section">
                     <h3>1. Upload Your Photo</h3>
                     <input type="file" id="upload-photo" accept="image/*">
-                    <label for="upload-photo" class="upload-btn">Choose a file</label>
+                    <label for="upload-photo" class="upload-btn">Choose Base Photo</label>
                 </div>
 
                 <div class="control-section">
-                    <h3>2. Upload Fashion Item</h3>
-                    <p class="subtitle">For best results, upload a transparent PNG.</p>
-                    <input type="file" id="upload-item" accept="image/png">
-                    <label for="upload-item" class="upload-btn">Choose a file</label>
+                    <h3>2. Upload Accessory</h3>
+                    <p class="subtitle">Our AI will automatically remove the background!</p>
+                    <input type="file" id="upload-item" accept="image/*">
+                    <label for="upload-item" class="upload-btn">Choose Accessory</label>
                 </div>
 
-                <button id="try-on-btn" class="try-on-btn">Try On</button>
+                <button id="try-on-btn" class="try-on-btn">Initialize Try-On</button>
 
                 <div class="sliders-container">
-                    <div class="slider-group">
-                        <label for="move-x">Move X</label>
-                        <input type="range" id="move-x" min="-200" max="200" value="0">
-                    </div>
-
-                    <div class="slider-group">
-                        <label for="move-y">Move Y</label>
-                        <input type="range" id="move-y" min="-200" max="200" value="0">
-                    </div>
-
+                    <p class="instruction">Tip: You can drag the accessory directly on the image!</p>
+                    
                     <div class="slider-group">
                         <label for="scale">Scale</label>
-                        <input type="range" id="scale" min="0.1" max="2.0" value="1.0" step="0.01">
+                        <input type="range" id="scale" min="0.1" max="3.0" value="1.0" step="0.01">
                     </div>
 
                     <div class="slider-group">
                         <label for="rotate">Rotate</label>
-                        <input type="range" id="rotate" min="0" max="360" value="0">
+                        <input type="range" id="rotate" min="-180" max="180" value="0">
                     </div>
                 </div>
             </div>
