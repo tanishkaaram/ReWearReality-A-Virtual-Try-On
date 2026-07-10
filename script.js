@@ -12,15 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const rotateSlider = document.getElementById('rotate');
     const moveXSlider = document.getElementById('move-x');
     const moveYSlider = document.getElementById('move-y');
-    const apiKeyInput = document.getElementById('api-key');
-
-    // Load API Key from LocalStorage
-    if (localStorage.getItem('removebg-api-key')) {
-        apiKeyInput.value = localStorage.getItem('removebg-api-key');
-    }
-    apiKeyInput.addEventListener('input', (e) => {
-        localStorage.setItem('removebg-api-key', e.target.value);
-    });
 
     let isPhotoUploaded = false;
     let isItemUploaded = false;
@@ -47,76 +38,70 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Cloud API Background Remover (Remove.bg)
-    async function removeBackgroundAPI(file, apiKey) {
-        const formData = new FormData();
-        formData.append('size', 'auto');
-        formData.append('image_file', file);
-
-        const response = await fetch('https://api.remove.bg/v1.0/removebg', {
+    // Cloud API Background Remover via Vercel Serverless Function
+    async function removeBackgroundAPI(base64Image) {
+        const response = await fetch('/api/remove-bg', {
             method: 'POST',
             headers: {
-                'X-Api-Key': apiKey
+                'Content-Type': 'application/json'
             },
-            body: formData
+            body: JSON.stringify({ image_file_b64: base64Image })
         });
 
         if (!response.ok) {
             let errorMsg = `${response.status} ${response.statusText}`;
             try {
                 const errData = await response.json();
-                if (errData.errors && errData.errors[0]) {
-                    errorMsg = errData.errors[0].title;
+                if (errData.error) {
+                    errorMsg = errData.error;
                 }
             } catch (e) {}
             throw new Error(errorMsg);
         }
 
-        const blob = await response.blob();
-        return URL.createObjectURL(blob);
+        const data = await response.json();
+        return `data:image/png;base64,${data.result_b64}`;
     }
 
     // Handle fashion item upload and background removal
-    uploadItemInput.addEventListener('change', async (event) => {
+    uploadItemInput.addEventListener('change', (event) => {
         const file = event.target.files[0];
         if (file) {
-            const apiKey = apiKeyInput.value.trim();
-            if (!apiKey) {
-                alert('Please enter your Remove.bg API Key first!');
-                uploadItemInput.value = '';
-                return;
-            }
-
             loader.classList.remove('hidden');
             fashionItemImg.classList.add('hidden');
-            loaderText.innerHTML = 'Sending to AI Cloud Server...';
+            loaderText.innerHTML = 'Sending to Secure Cloud Server...';
             
-            try {
-                const processedDataUrl = await removeBackgroundAPI(file, apiKey);
-                
-                fashionItemImg.src = processedDataUrl;
-                fashionItemImg.onload = () => {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const base64Image = e.target.result;
+                    const processedDataUrl = await removeBackgroundAPI(base64Image);
+                    
+                    fashionItemImg.src = processedDataUrl;
+                    fashionItemImg.onload = () => {
+                        loader.classList.add('hidden');
+                        fashionItemImg.classList.remove('hidden');
+                        isItemUploaded = true;
+                        // Reset position
+                        currentX = 0;
+                        currentY = 0;
+                        currentScale = 1;
+                        currentRotation = 0;
+                        scaleSlider.value = 1;
+                        rotateSlider.value = 0;
+                        moveXSlider.value = 0;
+                        moveYSlider.value = 0;
+                        updateTransform();
+                        checkTryOnReadiness();
+                    };
+                } catch (error) {
+                    console.error("Error processing image:", error);
+                    alert("API Error: " + error.message + "\n\nPlease check server logs or try a different image.");
                     loader.classList.add('hidden');
-                    fashionItemImg.classList.remove('hidden');
-                    isItemUploaded = true;
-                    // Reset position
-                    currentX = 0;
-                    currentY = 0;
-                    currentScale = 1;
-                    currentRotation = 0;
-                    scaleSlider.value = 1;
-                    rotateSlider.value = 0;
-                    moveXSlider.value = 0;
-                    moveYSlider.value = 0;
-                    updateTransform();
-                    checkTryOnReadiness();
-                };
-            } catch (error) {
-                console.error("Error processing image:", error);
-                alert("API Error: " + error.message + "\n\nPlease check your API key or try a different image.");
-                loader.classList.add('hidden');
-                uploadItemInput.value = '';
-            }
+                    uploadItemInput.value = '';
+                }
+            };
+            reader.readAsDataURL(file);
         }
     });
 
