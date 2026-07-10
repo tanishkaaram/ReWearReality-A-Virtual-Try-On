@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fashionItemImg = document.getElementById('fashion-item');
     const tryOnBtn = document.getElementById('try-on-btn');
     const loader = document.getElementById('loader');
+    const loaderText = document.getElementById('loader-text');
+    const bringForwardBtn = document.getElementById('bring-forward-btn');
 
     const scaleSlider = document.getElementById('scale');
     const rotateSlider = document.getElementById('rotate');
@@ -41,10 +43,19 @@ document.addEventListener('DOMContentLoaded', () => {
             // Show loader
             loader.classList.remove('hidden');
             fashionItemImg.classList.add('hidden');
+            loaderText.innerHTML = 'Downloading AI Model & Processing...<br><small>(Might take a minute on first run)</small>';
             
             try {
+                // Configure progress tracking for better UX
+                const config = {
+                    progress: (key, current, total) => {
+                        const percent = Math.round((current / total) * 100) || 0;
+                        loaderText.innerHTML = `Processing AI Model: ${percent}%<br><small>Removing background...</small>`;
+                    }
+                };
+
                 // Using imglyRemoveBackground from the global scope (loaded via CDN)
-                const imageBlob = await imglyRemoveBackground(file);
+                const imageBlob = await imglyRemoveBackground(file, config);
                 const url = URL.createObjectURL(imageBlob);
                 
                 fashionItemImg.src = url;
@@ -64,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
             } catch (error) {
                 console.error("Error removing background:", error);
-                alert("Failed to remove background. Please try another image.");
+                alert("The AI model failed to download or process. This can happen on slow networks or if your browser blocks it. Try again with a smaller image.");
                 loader.classList.add('hidden');
             }
         }
@@ -73,12 +84,19 @@ document.addEventListener('DOMContentLoaded', () => {
     function checkTryOnReadiness() {
         if (isPhotoUploaded && isItemUploaded) {
             tryOnBtn.classList.add('active');
-            tryOnBtn.innerText = 'Ready!';
+            tryOnBtn.innerText = 'Ready to Try On!';
         } else {
             tryOnBtn.classList.remove('active');
             tryOnBtn.innerText = 'Upload both images first';
         }
     }
+
+    // Bring forward toggle to ensure item stays on top if needed
+    let zIndexItem = 2;
+    bringForwardBtn.addEventListener('click', () => {
+        zIndexItem++;
+        fashionItemImg.style.zIndex = zIndexItem;
+    });
 
     // Update transform function
     function updateTransform() {
