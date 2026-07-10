@@ -61,7 +61,7 @@ Drag and drop items directly with your mouse, or fine-tune the perspective using
 
 ## 🛑 Copyright & Usage Restriction
 
-**© 2026 Tanishka (ReWearReality). All Rights Reserved.**
+**© 2026 Tanishka R (ReWearReality). All Rights Reserved.**
 
 This repository and its source code are provided for **portfolio evaluation and recruiter review ONLY**. 
 
