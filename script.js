@@ -108,15 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function checkTryOnReadiness() {
-        if (isPhotoUploaded && isItemUploaded) {
-            tryOnBtn.classList.add('hidden');
-            downloadBtn.classList.remove('hidden');
-            resetBtn.classList.remove('hidden');
-        } else {
-            tryOnBtn.classList.remove('hidden');
-            downloadBtn.classList.add('hidden');
-            resetBtn.classList.add('hidden');
-        }
+        // Kept empty intentionally since buttons are now permanently visible.
     }
 
     // Download Logic
