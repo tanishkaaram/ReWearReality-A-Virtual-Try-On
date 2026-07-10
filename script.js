@@ -17,7 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const cropControls = document.getElementById('crop-controls');
     const cropBtn = document.getElementById('crop-btn');
-    const confirmCropBtn = document.getElementById('confirm-crop-btn');
+    
+    const cropModal = document.getElementById('crop-modal');
+    const cropTarget = document.getElementById('crop-target');
+    const cancelCropBtn = document.getElementById('cancel-crop-btn');
+    const applyCropBtn = document.getElementById('apply-crop-btn');
     let cropper = null;
 
     let isPhotoUploaded = false;
@@ -159,8 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cropper.destroy();
             cropper = null;
         }
-        cropBtn.classList.remove('hidden');
-        confirmCropBtn.classList.add('hidden');
+        cropModal.classList.add('hidden');
         
         updateTransform();
         checkTryOnReadiness();
@@ -177,30 +180,33 @@ document.addEventListener('DOMContentLoaded', () => {
     cropBtn.addEventListener('click', () => {
         if (!isItemUploaded) return;
         
-        // Reset transforms temporarily so cropper works on flat image
-        fashionItemImg.style.transform = 'none';
+        cropTarget.src = fashionItemImg.src;
+        cropModal.classList.remove('hidden');
         
-        cropper = new Cropper(fashionItemImg, {
+        cropper = new Cropper(cropTarget, {
             viewMode: 1,
-            background: false,
+            background: true,
             autoCropArea: 0.8,
         });
-        
-        cropBtn.classList.add('hidden');
-        confirmCropBtn.classList.remove('hidden');
     });
 
-    confirmCropBtn.addEventListener('click', () => {
+    cancelCropBtn.addEventListener('click', () => {
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+        cropModal.classList.add('hidden');
+    });
+
+    applyCropBtn.addEventListener('click', () => {
         if (cropper) {
             const canvas = cropper.getCroppedCanvas();
             fashionItemImg.src = canvas.toDataURL();
             cropper.destroy();
             cropper = null;
             
+            cropModal.classList.add('hidden');
             updateTransform(); // Re-apply transforms
-            
-            cropBtn.classList.remove('hidden');
-            confirmCropBtn.classList.add('hidden');
         }
     });
 

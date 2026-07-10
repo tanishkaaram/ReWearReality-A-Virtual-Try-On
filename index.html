@@ -27,10 +27,7 @@
                     <p id="loader-text">Initializing AI Model...<br><small>(This may take a minute on the first run)</small></p>
                 </div>
                 <img id="user-photo" src="" alt="Your photo" class="hidden">
-                <!-- Wrapper for cropper compatibility -->
-                <div>
-                    <img id="fashion-item" src="" alt="Fashion item" class="hidden">
-                </div>
+                <img id="fashion-item" src="" alt="Fashion item" class="hidden">
             </div>
 
             <div class="controls">
@@ -50,7 +47,6 @@
                     
                     <div class="crop-controls hidden" id="crop-controls" style="margin-top: 15px;">
                         <button id="crop-btn" class="secondary-btn">✂️ Crop / Split Item</button>
-                        <button id="confirm-crop-btn" class="secondary-btn hidden" style="background:#ff66b2; color:#fff; border-color:#000;">✅ Confirm Crop</button>
                     </div>
                 </div>
 
@@ -86,6 +82,20 @@
                     
                     <button id="bring-forward-btn" class="secondary-btn">Bring Item Forward</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crop Modal -->
+    <div id="crop-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Crop / Split Item</h3>
+            <div class="crop-container">
+                <img id="crop-target" src="" alt="Crop target">
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-crop-btn" class="secondary-btn" style="margin-top:0;">Cancel</button>
+                <button id="apply-crop-btn" class="action-btn download-btn">Apply Crop</button>
             </div>
         </div>
     </div>
