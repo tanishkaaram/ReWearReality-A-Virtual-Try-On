@@ -59,5 +59,10 @@ Drag and drop items directly with your mouse, or fine-tune the perspective using
    vercel dev
    ```
 
-## 📝 License
-This project was built for educational and portfolio purposes.
+## 🛑 Copyright & Usage Restriction
+
+**© 2026 Tanishka (ReWearReality). All Rights Reserved.**
+
+This repository and its source code are provided for **portfolio evaluation and recruiter review ONLY**. 
+
+You are strictly prohibited from copying, cloning, modifying, distributing, or hosting this application (in whole or in part) for personal, educational, or commercial use without explicit written permission from the author.
