@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const loader = document.getElementById('loader');
     const loaderText = document.getElementById('loader-text');
     const bringForwardBtn = document.getElementById('bring-forward-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const resetBtn = document.getElementById('reset-btn');
 
     const scaleSlider = document.getElementById('scale');
     const rotateSlider = document.getElementById('rotate');
@@ -107,13 +109,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function checkTryOnReadiness() {
         if (isPhotoUploaded && isItemUploaded) {
-            tryOnBtn.classList.add('active');
-            tryOnBtn.innerText = 'Ready to Try On!';
+            tryOnBtn.classList.add('hidden');
+            downloadBtn.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
         } else {
-            tryOnBtn.classList.remove('active');
-            tryOnBtn.innerText = 'Upload both images first';
+            tryOnBtn.classList.remove('hidden');
+            downloadBtn.classList.add('hidden');
+            resetBtn.classList.add('hidden');
         }
     }
+
+    // Download Logic
+    downloadBtn.addEventListener('click', () => {
+        const displayArea = document.getElementById('display-area');
+        // Force the loader to be hidden just in case
+        loader.classList.add('hidden');
+        
+        // Use html2canvas to capture the display area
+        html2canvas(displayArea, { useCORS: true, backgroundColor: null }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'my-virtual-tryon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    });
+
+    // Reset Logic
+    resetBtn.addEventListener('click', () => {
+        isPhotoUploaded = false;
+        isItemUploaded = false;
+        currentX = 0;
+        currentY = 0;
+        currentScale = 1;
+        currentRotation = 0;
+        
+        scaleSlider.value = 1;
+        rotateSlider.value = 0;
+        moveXSlider.value = 0;
+        moveYSlider.value = 0;
+        
+        uploadPhotoInput.value = '';
+        uploadItemInput.value = '';
+        
+        userPhotoImg.src = '';
+        userPhotoImg.classList.add('hidden');
+        fashionItemImg.src = '';
+        fashionItemImg.classList.add('hidden');
+        
+        updateTransform();
+        checkTryOnReadiness();
+    });
 
     // Bring forward toggle to ensure item stays on top if needed
     let zIndexItem = 2;

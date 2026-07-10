@@ -6,6 +6,8 @@
     <title>Kolors Virtual Try-On</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- html2canvas for downloading the image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -42,6 +44,11 @@
                 </div>
 
                 <button id="try-on-btn" class="try-on-btn">Awaiting Uploads</button>
+                
+                <div class="action-buttons">
+                    <button id="download-btn" class="action-btn download-btn hidden">Download Look</button>
+                    <button id="reset-btn" class="action-btn reset-btn hidden">Clear / Reset</button>
+                </div>
 
                 <div class="sliders-container">
                     <p class="instruction"><strong>Drag the item directly on the image to align perfectly!</strong></p>
