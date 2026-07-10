@@ -1,0 +1,11 @@
+# Environment Variables
+.env
+.env.local
+.env.*
+
+# Node modules
+node_modules/
+
+# OS generated files
+.DS_Store
+Thumbs.db
