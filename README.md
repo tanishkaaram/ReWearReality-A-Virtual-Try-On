@@ -1,9 +1,9 @@
 # ReWearReality - Virtual Try-On
 
-![RewearReality Demo](./demo.png)
+![ReWearReality Demo](./demo.png)
 > *A seamless, AI-powered virtual try-on experience for modern e-commerce.*
 
-**RewearReality** is a lightweight, high-performance web application that allows users to upload a photo of themselves and seamlessly overlay clothing, shoes, or accessories. Featuring automatic AI background removal and precise 2D manipulation controls.
+**ReWearReality** is a lightweight, high-performance web application that allows users to upload a photo of themselves and seamlessly overlay clothing, shoes, or accessories. Featuring automatic AI background removal and precise 2D manipulation controls.
 
 ## ✨ Features
 
