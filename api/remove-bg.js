@@ -11,7 +11,7 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: 'Missing image data' });
         }
 
-        const apiKey = process.env.REMOVE_BG_API_KEY;
+        const apiKey = process.env.Proof_100free_api_key;
         
         if (!apiKey) {
             return res.status(500).json({ error: 'Server configuration error: Missing API Key' });
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
         const base64Data = image_file_b64.replace(/^data:image\/\w+;base64,/, "");
 
         // Call remove.bg API
-        const response = await fetch('https://api.remove.bg/v1.0/removebg', {
+        const response = await fetch('ss', {
             method: 'POST',
             headers: {
                 'X-Api-Key': apiKey,
