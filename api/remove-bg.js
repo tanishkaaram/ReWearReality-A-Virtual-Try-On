@@ -1,52 +1,70 @@
+
 export default async function handler(req, res) {
-    // Only allow POST requests
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed' });
+    if (req.method !== "POST") {
+        return res.status(405).json({ error: "Method not allowed" });
     }
 
     try {
         const { image_file_b64 } = req.body;
 
         if (!image_file_b64) {
-            return res.status(400).json({ error: 'Missing image data' });
+            return res.status(400).json({ error: "Missing image data" });
         }
 
-        const apiKey = process.env.Proof_100free_api_key;
-        
+        const apiKey = process.env.POOF_100FREE_API_KEY;
+
         if (!apiKey) {
-            return res.status(500).json({ error: 'Server configuration error: Missing API Key' });
+            return res.status(500).json({ error: "Missing Poof API key" });
         }
 
-        // Strip the data URI prefix (e.g., data:image/png;base64,) from the frontend
-        const base64Data = image_file_b64.replace(/^data:image\/\w+;base64,/, "");
+        const base64Data = image_file_b64.replace(
+            /^data:image\/\w+;base64,/,
+            ""
+        );
 
-        // Call remove.bg API
-        const response = await fetch('ss', {
-            method: 'POST',
-            headers: {
-                'X-Api-Key': apiKey,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                image_file_b64: base64Data,
-                size: 'auto'
-            })
-        });
+        const imageBuffer = Buffer.from(base64Data, "base64");
+
+        const formData = new FormData();
+
+        formData.append(
+            "image_file",
+            new Blob([imageBuffer], { type: "image/png" }),
+            "clothing.png"
+        );
+
+        const response = await fetch(
+            "https://api.poof.bg/v1/remove",
+            {
+                method: "POST",
+                headers: {
+                    "x-api-key": apiKey
+                },
+                body: formData
+            }
+        );
 
         if (!response.ok) {
-            const errData = await response.json();
-            const errorMessage = errData.errors && errData.errors[0] ? errData.errors[0].title : 'Failed to communicate with remove.bg';
-            throw new Error(errorMessage);
+            const errorText = await response.text();
+            console.error("Poof error:", response.status, errorText);
+
+            return res.status(response.status).json({
+                error: `Poof API error: ${response.status} - ${errorText}`
+            });
         }
 
-        const data = await response.json();
-        
-        // Return the processed base64 image back to the frontend
-        return res.status(200).json({ result_b64: data.data.result_b64 });
+        const resultBuffer = Buffer.from(
+            await response.arrayBuffer()
+        );
+
+        return res.status(200).json({
+            result_b64: resultBuffer.toString("base64")
+        });
 
     } catch (error) {
-        console.error("API Error:", error);
-        return res.status(500).json({ error: error.message });
+        console.error("Background removal error:", error);
+
+        return res.status(500).json({
+            error: error.message
+        });
     }
 }
